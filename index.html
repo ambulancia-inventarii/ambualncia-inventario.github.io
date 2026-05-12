@@ -1,0 +1,4418 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Inventario – Base General Ambulancias</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+         :root {
+            --bg: #0b1720;
+            --bg-soft: #111f2b;
+            --accent: #1abc9c;
+            --accent-soft: #16a085;
+            --danger: #e74c3c;
+            --warning: #f1c40f;
+            --text: #ecf0f1;
+            --muted: #95a5a6;
+            --card: #152331;
+            --border: #223446;
+            --radius: 14px;
+            --shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+            --transition: 0.2s ease-out;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+        
+        body {
+            background: radial-gradient(circle at top, #1f3b4d 0, #050b10 55%, #020509 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .tablet {
+            width: min(1200px, 100%);
+            max-width: 1200px;
+            min-height: 760px;
+            height: min(900px, calc(100vh - 40px));
+            background: linear-gradient(145deg, #050b10, #0f1b26);
+            border-radius: 32px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+            border: 1px solid #1b2b3a;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tablet::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            pointer-events: none;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--muted);
+            font-size: 12px;
+            padding: 0 6px 8px;
+        }
+        
+        .status-bar span {
+            opacity: 0.9;
+        }
+        
+        .screen {
+            flex: 1;
+            background: radial-gradient(circle at top left, #1a2b3a 0, #050b10 55%);
+            border-radius: 24px;
+            border: 1px solid #1b2b3a;
+            padding: 24px 26px;
+            box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+            overflow: hidden;
+            display: none;
+        }
+        
+        .screen.active {
+            display: block;
+            animation: fadeIn 0.25s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .screen-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+        
+        .screen-title {
+            font-size: 22px;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: #ecf0f1;
+        }
+        
+        .screen-subtitle {
+            font-size: 12px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+        }
+        
+        .badge {
+            font-size: 11px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .badge-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: #2ecc71;
+            box-shadow: 0 0 8px rgba(46, 204, 113, 0.7);
+        }
+        
+        .content {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 20px;
+            height: calc(100% - 40px);
+        }
+        
+        .content-full {
+            height: calc(100% - 40px);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        
+        .card {
+            background: radial-gradient(circle at top left, #1b2b3a 0, #0b1720 55%);
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.06), transparent 55%);
+            opacity: 0.7;
+            pointer-events: none;
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card-title {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--muted);
+        }
+        
+        .card-main {
+            position: relative;
+            z-index: 1;
+            margin-top: 6px;
+        }
+        
+        .btn {
+            border: none;
+            border-radius: 999px;
+            padding: 10px 18px;
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            color: #0b1720;
+            background: linear-gradient(135deg, var(--accent), var(--accent-soft));
+            box-shadow: 0 8px 18px rgba(26, 188, 156, 0.45);
+            transition: transform var(--transition), box-shadow var(--transition), filter var(--transition), background var(--transition);
+        }
+        
+        .btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 26px rgba(26, 188, 156, 0.6);
+            filter: brightness(1.05);
+        }
+        
+        .btn:active {
+            transform: translateY(1px) scale(0.98);
+            box-shadow: 0 4px 10px rgba(26, 188, 156, 0.4);
+        }
+        
+        .btn-outline {
+            background: transparent;
+            color: var(--accent);
+            border: 1px solid rgba(26, 188, 156, 0.6);
+            box-shadow: none;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(26, 188, 156, 0.08);
+            box-shadow: 0 0 0 1px rgba(26, 188, 156, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: #fff;
+            box-shadow: 0 8px 18px rgba(231, 76, 60, 0.45);
+        }
+        
+        .btn-danger:hover {
+            box-shadow: 0 12px 26px rgba(231, 76, 60, 0.6);
+        }
+        
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 11px;
+        }
+        
+        .btn-ghost {
+            background: transparent;
+            color: var(--muted);
+            border-radius: 999px;
+            padding: 6px 10px;
+            font-size: 11px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: background var(--transition), color var(--transition), border var(--transition), transform var(--transition);
+        }
+        
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--text);
+            border-color: rgba(255, 255, 255, 0.12);
+            transform: translateY(-1px);
+        }
+        
+        .btn-nav {
+            position: absolute;
+            bottom: 18px;
+            right: 22px;
+            z-index: 10;
+        }
+        
+        .btn-nav-left {
+            left: 22px;
+            right: auto;
+        }
+        
+        .btn-icon {
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            border: 2px solid rgba(0, 0, 0, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
+        }
+        
+        .centered {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 24px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 32px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: #ecf0f1;
+        }
+        
+        .logo span {
+            color: var(--accent);
+        }
+        
+        .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+        }
+        
+        .pill {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 6px 14px;
+            font-size: 11px;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            backdrop-filter: blur(6px);
+            background: rgba(0, 0, 0, 0.35);
+        }
+        
+        .pill-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 8px rgba(26, 188, 156, 0.8);
+        }
+        
+        .scan-area {
+            border-radius: 18px;
+            border: 1px dashed rgba(26, 188, 156, 0.6);
+            padding: 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            align-items: center;
+            justify-content: center;
+            background: radial-gradient(circle at top, rgba(26, 188, 156, 0.12), transparent 60%);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .scan-line {
+            position: absolute;
+            left: 10%;
+            right: 10%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #1abc9c, transparent);
+            animation: scan 2.2s linear infinite;
+            opacity: 0.7;
+        }
+        
+        @keyframes scan {
+            0% {
+                top: 15%;
+            }
+            50% {
+                top: 80%;
+            }
+            100% {
+                top: 15%;
+            }
+        }
+        
+        .scan-card {
+            width: 220px;
+            height: 130px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #1b2836, #0b1720);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 12px 14px;
+        }
+        
+        .scan-card-chip {
+            width: 34px;
+            height: 26px;
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            background: linear-gradient(135deg, #f1c40f, #f39c12);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4);
+        }
+        
+        .scan-card-id {
+            font-size: 13px;
+            letter-spacing: 0.18em;
+            color: var(--muted);
+        }
+        
+        .scan-card-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 10px;
+            color: var(--muted);
+        }
+        
+        .scan-card-logo {
+            font-size: 11px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: var(--accent);
+        }
+        
+        .keypad {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .key {
+            border-radius: 14px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 12px 0;
+            text-align: center;
+            font-size: 18px;
+            cursor: pointer;
+            background: radial-gradient(circle at top, #1b2b3a 0, #050b10 60%);
+            color: #ecf0f1;
+            box-shadow: 0 6px 14px rgba(0, 0, 0, 0.6);
+            transition: transform var(--transition), box-shadow var(--transition), background var(--transition), border var(--transition);
+            user-select: none;
+        }
+        
+        .key:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.8);
+            border-color: rgba(26, 188, 156, 0.5);
+        }
+        
+        .key:active {
+            transform: translateY(1px) scale(0.97);
+            box-shadow: 0 3px 8px rgba(0, 0, 0, 0.7);
+            background: #050b10;
+        }
+        
+        .key.special {
+            font-size: 14px;
+            color: var(--muted);
+        }
+        
+        .pin-display {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            justify-content: center;
+        }
+        
+        .pin-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            background: rgba(0, 0, 0, 0.4);
+            box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pin-dot.filled::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border-radius: 50%;
+            background: #ecf0f1;
+            box-shadow: 0 0 8px rgba(255, 255, 255, 0.7);
+        }
+        
+        .pin-label {
+            font-size: 11px;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 6px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        
+        .hud-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+            height: 100%;
+        }
+        
+        .hud-tile {
+            border-radius: 18px;
+            border: 1px solid var(--border);
+            background: radial-gradient(circle at top left, #1b2b3a 0, #050b10 60%);
+            padding: 16px 16px 14px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+            transition: transform var(--transition), box-shadow var(--transition), border var(--transition), background var(--transition);
+        }
+        
+        .hud-tile::before {
+            content: "";
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at top, rgba(26, 188, 156, 0.16), transparent 60%);
+            opacity: 0;
+            transition: opacity var(--transition);
+            pointer-events: none;
+        }
+        
+        .hud-tile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.9);
+            border-color: rgba(26, 188, 156, 0.7);
+        }
+        
+        .hud-tile:hover::before {
+            opacity: 1;
+        }
+        
+        .hud-label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.18em;
+            color: var(--muted);
+        }
+        
+        .hud-title {
+            font-size: 18px;
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+        }
+        
+        .hud-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 10px;
+        }
+        
+        .hud-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 12px;
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .hud-pill {
+            border-radius: 999px;
+            padding: 4px 10px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .hud-pill-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            box-shadow: 0 0 6px rgba(26, 188, 156, 0.8);
+        }
+        
+        .list {
+            max-height: 100%;
+            overflow: auto;
+            padding-right: 4px;
+            margin-top: 6px;
+        }
+        
+        .list::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .list::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 999px;
+        }
+        
+        .list::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.18);
+            border-radius: 999px;
+        }
+        
+        .list-item {
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            cursor: pointer;
+            background: rgba(0, 0, 0, 0.35);
+            transition: background var(--transition), border var(--transition), transform var(--transition), box-shadow var(--transition);
+        }
+        
+        .list-item:hover {
+            background: rgba(26, 188, 156, 0.08);
+            border-color: rgba(26, 188, 156, 0.6);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(0, 0, 0, 0.7);
+        }
+        
+        .list-item-main {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        
+        .list-item-title {
+            font-size: 13px;
+        }
+        
+        .list-item-sub {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .tag {
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: var(--muted);
+        }
+        
+        .tag-warning {
+            border-color: var(--warning);
+            color: var(--warning);
+        }
+        
+        .tag-danger {
+            border-color: var(--danger);
+            color: var(--danger);
+        }
+        
+        .tag-ok {
+            border-color: #2ecc71;
+            color: #2ecc71;
+        }
+        
+        .pill-small {
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .pill-small-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--warning);
+            box-shadow: 0 0 6px rgba(241, 196, 15, 0.8);
+        }
+        
+        .pill-small-dot-danger {
+            background: var(--danger);
+            box-shadow: 0 0 6px rgba(231, 76, 60, 0.8);
+        }
+        
+        .pill-small-dot-ok {
+            background: #2ecc71;
+            box-shadow: 0 0 6px rgba(46, 204, 113, 0.8);
+        }
+        
+        .breadcrumbs {
+            font-size: 11px;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .breadcrumbs span {
+            opacity: 0.7;
+        }
+        
+        .breadcrumbs strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        .grid-two {
+            display: grid;
+            grid-template-columns: 3fr 2fr;
+            gap: 14px;
+            height: 100%;
+        }
+        
+        .detail-card {
+            border-radius: 16px;
+            border: 1px solid var(--border);
+            background: radial-gradient(circle at top left, #1b2b3a 0, #050b10 60%);
+            padding: 14px 16px;
+            box-shadow: 0 10px 24px rgba(0, 0, 0, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .detail-title {
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.16em;
+            color: var(--muted);
+            margin-bottom: 6px;
+        }
+        
+        .detail-main {
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+        
+        .detail-meta {
+            font-size: 11px;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+        
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+            margin-top: 8px;
+        }
+        
+        .detail-chip {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 4px 8px;
+            font-size: 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            color: var(--muted);
+        }
+        
+        .detail-chip strong {
+            color: var(--text);
+            font-weight: 500;
+        }
+        
+        .alert-list-item {
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 10px 12px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            display: grid;
+            grid-template-columns: 1.5fr 2fr auto;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .alert-title {
+            font-weight: 500;
+        }
+        
+        .alert-meta {
+            font-size: 11px;
+            color: var(--muted);
+        }
+        
+        .alert-level {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+        }
+        
+        .alert-level-critical {
+            color: var(--danger);
+        }
+        
+        .alert-level-warning {
+            color: var(--warning);
+        }
+        
+        .alert-level-info {
+            color: #2ecc71;
+        }
+        
+        .chip-inline {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 3px 8px;
+            font-size: 10px;
+            color: var(--muted);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .chip-inline-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--warning);
+        }
+        
+        .chip-inline-dot-critical {
+            background: var(--danger);
+        }
+        
+        .chip-inline-dot-ok {
+            background: #2ecc71;
+        }
+        
+        .muted {
+            color: var(--muted);
+        }
+        
+        .text-right {
+            text-align: right;
+        }
+        
+        .text-small {
+            font-size: 11px;
+        }
+        
+        .highlight {
+            color: var(--accent);
+        }
+        
+        @media (max-width: 900px) {
+            .content,
+            .grid-two {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 720px) {
+            .tablet {
+                padding: 12px;
+                border-radius: 24px;
+            }
+            .screen {
+                padding: 18px 16px;
+            }
+            .hud-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="tablet">
+        <div class="status-bar">
+            <span>SERVICIOS DE EMERGENCIAS SANITARIAS</span>
+            <span>BASE GENERAL · v0.1 BOCETO</span>
+        </div>
+
+        <!-- PANTALLA 1: INICIO -->
+        <section id="screen-inicio" class="screen active">
+            <div class="centered">
+                <div>
+                    <div class="logo">INVEN<span>TARIO</span></div>
+                    <div class="subtitle">BASE GENERAL DE AMBULANCIAS</div>
+                </div>
+
+                <div class="pill">
+                    <span class="pill-dot"></span>
+                    <span>Control de stock · Trazabilidad · Seguridad de recursos críticos</span>
+                </div>
+
+                <button class="btn" onclick="goTo('screen-login')">
+          <span class="btn-icon"></span>
+          <span>Acceso</span>
+        </button>
+
+                <div class="text-small muted">
+                    Uso exclusivo para personal autorizado · Identificación mediante tarjeta y código de 6 dígitos
+                </div>
+            </div>
+        </section>
+
+        <!-- PANTALLA 2: LOGIN (ESCÁNER + PIN) -->
+        <section id="screen-login" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Acceso</div>
+                    <div class="screen-title">Identificación de usuario</div>
+                </div>
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    <span>LECTOR TARJETA ACTIVO</span>
+                </div>
+            </div>
+
+            <div class="content">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Escáner de tarjeta</div>
+                        <button class="btn-ghost btn-sm" onclick="simulateScan()">
+              <span class="btn-icon" style="width:12px;height:12px;border-radius:3px;"></span>
+              Simular lectura
+            </button>
+                    </div>
+                    <div class="card-main">
+                        <div class="scan-area">
+                            <div class="scan-line"></div>
+                            <div class="scan-card">
+                                <div class="scan-card-chip"></div>
+                                <div class="scan-card-id" id="scan-card-id">ID: ••••••</div>
+                                <div class="scan-card-footer">
+                                    <div>
+                                        <div>PERSONAL AUTORIZADO</div>
+                                        <div style="opacity:0.7;">SERVICIOS EMERGENCIAS</div>
+                                    </div>
+                                    <div class="scan-card-logo">BASE GEN</div>
+                                </div>
+                            </div>
+                            <div class="pin-label">Acerque la tarjeta al lector para continuar</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Nº identificación</div>
+                        <span class="text-small muted">Introduzca código de 6 cifras</span>
+                    </div>
+                    <div class="card-main">
+                        <div class="pin-display" id="pin-display">
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                            <div class="pin-dot"></div>
+                        </div>
+                        <div class="pin-label" id="pin-label">Esperando código…</div>
+
+                        <div class="keypad">
+                            <div class="key" onclick="pressKey('1')">1</div>
+                            <div class="key" onclick="pressKey('2')">2</div>
+                            <div class="key" onclick="pressKey('3')">3</div>
+                            <div class="key" onclick="pressKey('4')">4</div>
+                            <div class="key" onclick="pressKey('5')">5</div>
+                            <div class="key" onclick="pressKey('6')">6</div>
+                            <div class="key" onclick="pressKey('7')">7</div>
+                            <div class="key" onclick="pressKey('8')">8</div>
+                            <div class="key" onclick="pressKey('9')">9</div>
+                            <div class="key special" onclick="clearPin()">C</div>
+                            <div class="key" onclick="pressKey('0')">0</div>
+                            <div class="key special" onclick="backspacePin()">←</div>
+                        </div>
+
+                        <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center;">
+                            <span class="text-small muted">Acceso registrado en el sistema central</span>
+                            <button class="btn btn-sm" onclick="validateLogin()">Entrar</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-inicio')">
+        <span class="btn-icon"></span>
+        Salir
+      </button>
+        </section>
+
+        <!-- PANTALLA 3: HUD PRINCIPAL -->
+        <section id="screen-hud" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Panel principal</div>
+                    <div class="screen-title">Gestión de inventario</div>
+                </div>
+                <div class="badge">
+                    <span class="badge-dot"></span>
+                    <span id="hud-user">USUARIO: BASE-000000</span>
+                </div>
+            </div>
+
+            <div class="hud-grid">
+                <div class="hud-tile" onclick="openPedidos()">
+                    <div>
+                        <div class="hud-label">Módulo</div>
+                        <div class="hud-title">Orden de pedidos</div>
+                        <div class="hud-meta">
+                            Solicitudes activas de BASE 1, BASE 2 y BASE 3. Validación y envío al almacén general.
+                        </div>
+                    </div>
+                    <div class="hud-footer">
+                        <div class="hud-pill">
+                            <span class="hud-pill-dot"></span>
+                            <span id="hud-pedidos-count">3 pedidos activos</span>
+                        </div>
+                        <span class="text-small muted">Última actualización: hace 2 min</span>
+                    </div>
+                </div>
+
+                <div class="hud-tile" onclick="openStock()">
+                    <div>
+                        <div class="hud-label">Módulo</div>
+                        <div class="hud-title">Stock</div>
+                        <div class="hud-meta">
+                            Consulta de materiales por categorías y subcategorías. Detalle de unidades, caducidad y código.
+                        </div>
+                    </div>
+                    <div class="hud-footer">
+                        <div class="hud-pill">
+                            <span class="hud-pill-dot"></span>
+                            <span id="hud-stock-count">128 referencias</span>
+                        </div>
+                        <span class="text-small muted">Almacén general</span>
+                    </div>
+                </div>
+
+                <div class="hud-tile" onclick="openAlertas()">
+                    <div>
+                        <div class="hud-label">Módulo</div>
+                        <div class="hud-title">Alertas</div>
+                        <div class="hud-meta">
+                            Fallos del sistema, desajustes de stock, caducidades próximas y niveles críticos de material.
+                        </div>
+                    </div>
+                    <div class="hud-footer">
+                        <div class="hud-pill">
+                            <span class="hud-pill-dot" style="background:var(--danger); box-shadow:0 0 8px rgba(231,76,60,0.9);"></span>
+                            <span id="hud-alertas-count">2 críticas · 4 avisos</span>
+                        </div>
+                        <span class="text-small muted">Monitorización en tiempo real</span>
+                    </div>
+                </div>
+
+                <div class="hud-tile" onclick="openAdministracion()">
+                    <div>
+                        <div class="hud-label">Módulo</div>
+                        <div class="hud-title">Administración</div>
+                        <div class="hud-meta">
+                            Gestión del personal. Contratación, despido y seguimiento de trabajadores autorizados.
+                        </div>
+                    </div>
+                    <div class="hud-footer">
+                        <div class="hud-pill">
+                            <span class="hud-pill-dot"></span>
+                            <span id="hud-admin-count">12 trabajadores</span>
+                        </div>
+                        <span class="text-small muted">Recursos humanos</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-inicio')">
+        <span class="btn-icon"></span>
+        Salir
+      </button>
+        </section>
+
+        <!-- PANTALLA: ORDEN DE PEDIDOS (LISTA BASES) -->
+        <section id="screen-pedidos-bases" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Orden de pedidos</div>
+                    <div class="screen-title">Selección de base</div>
+                </div>
+                <div class="breadcrumbs">
+                    <span>HUD</span> › <strong>ORDEN DE PEDIDOS</strong>
+                </div>
+            </div>
+
+            <div class="content-full">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Bases operativas</div>
+                        <span class="text-small muted">Seleccione una base para ver sus recursos solicitados</span>
+                    </div>
+                    <div class="card-main">
+                        <div class="list" id="lista-bases"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-hud')">
+        <span class="btn-icon"></span>
+        Atrás
+      </button>
+        </section>
+
+
+        <button id="exportBtn">Exportar JSON</button>
+        <input id="importFile" type="file" accept="application/json" />
+        <label><input id="overwrite" type="checkbox" /> Sobrescribir al importar</label>
+
+        <script type="module">
+            import { exportAllToBlob, importFromJsonString } from './db.js'; document.getElementById('exportBtn').addEventListener('click', async () => { const blob = await exportAllToBlob(); const url = URL.createObjectURL(blob); const a = document.createElement('a');
+            a.href = url; a.download = `inventario_${new Date().toISOString()}.json`; a.click(); URL.revokeObjectURL(url); }); document.getElementById('importFile').addEventListener('change', async (e) => { const f = e.target.files[0]; if (!f) return;
+            const text = await f.text(); const overwrite = document.getElementById('overwrite').checked; await importFromJsonString(text, overwrite); alert('Importación completada'); location.reload(); });
+        </script>
+
+
+        <!-- PANTALLA: ORDEN DE PEDIDOS (DETALLE BASE) -->
+        <section id="screen-pedidos-detalle" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Orden de pedidos</div>
+                    <div class="screen-title" id="pedidos-detalle-title">Base X</div>
+                </div>
+                <div class="breadcrumbs" id="pedidos-detalle-breadcrumbs">
+                    <span>HUD</span> › <span>ORDEN DE PEDIDOS</span> › <strong>BASE X</strong>
+                </div>
+            </div>
+
+            <div class="content-full">
+                <div class="grid-two">
+                    <div class="detail-card">
+                        <div class="detail-title">Recursos solicitados</div>
+                        <div class="detail-main muted">
+                            Solo se muestran los recursos que esta base ha pedido al almacén general.
+                        </div>
+                        <div class="list" id="lista-pedidos-base"></div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-title">Resumen del pedido</div>
+                        <div class="detail-main" id="resumen-pedido-base">
+                            Seleccione un recurso para ver el detalle.
+                        </div>
+                        <div class="detail-grid" id="resumen-pedido-grid"></div>
+                        <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+                            <div class="pill-small">
+                                <span class="pill-small-dot"></span>
+                                <span id="resumen-pedido-estado">Estado: Pendiente de revisión</span>
+                            </div>
+                            <button class="btn btn-sm" style="align-self:flex-start; margin-top:4px;">
+                Validar y enviar al almacén
+              </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-pedidos-bases')">
+        <span class="btn-icon"></span>
+        Atrás
+      </button>
+        </section>
+
+        <!-- PANTALLA: STOCK (LISTA CATEGORÍAS / SUBCATEGORÍAS / ITEMS) -->
+        <section id="screen-stock" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Stock</div>
+                    <div class="screen-title">Almacén general</div>
+                </div>
+                <div class="breadcrumbs" id="stock-breadcrumbs">
+                    <span>HUD</span> › <strong>STOCK</strong>
+                </div>
+            </div>
+
+            <div class="content-full">
+                <div class="grid-two">
+                    <div class="detail-card">
+                        <div class="detail-title">Categorías y subcategorías</div>
+                        <div class="detail-main muted">
+                            Ejemplo: MED → Medicamentos → Adrenalina. Seleccione para ver las unidades disponibles.
+                        </div>
+                        <div class="list" id="lista-stock-categorias"></div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-title">Detalle del artículo</div>
+                        <div class="detail-main" id="stock-detalle-main">
+                            Seleccione un artículo para ver su descripción, código y caducidad.
+                        </div>
+                        <div class="detail-grid" id="stock-detalle-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-hud')">
+        <span class="btn-icon"></span>
+        Atrás
+      </button>
+        </section>
+
+        <!-- PANTALLA: ALERTAS -->
+        <section id="screen-alertas" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Alertas</div>
+                    <div class="screen-title">Monitorización del sistema</div>
+                </div>
+                <div class="breadcrumbs">
+                    <span>HUD</span> › <strong>ALERTAS</strong>
+                </div>
+            </div>
+
+            <div class="content-full">
+                <div class="grid-two">
+                    <div class="detail-card">
+                        <div class="detail-title">Alertas activas</div>
+                        <div class="detail-main muted">
+                            Fallos del sistema, desajustes de stock, bajo nivel en almacén general y caducidades próximas.
+                        </div>
+                        <div class="list" id="lista-alertas"></div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-title">Detalle de alerta</div>
+                        <div class="detail-main" id="alerta-detalle-main">
+                            Seleccione una alerta para ver la descripción y las acciones recomendadas.
+                        </div>
+                        <div class="detail-grid" id="alerta-detalle-grid"></div>
+                        <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+                            <div class="pill-small">
+                                <span class="pill-small-dot-danger"></span>
+                                <span id="alerta-detalle-estado">Estado: Pendiente de revisión</span>
+                            </div>
+                            <button class="btn btn-sm btn-danger" style="align-self:flex-start; margin-top:4px;">
+                Marcar como revisada
+              </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-hud')">
+        <span class="btn-icon"></span>
+        Atrás
+      </button>
+        </section>
+
+        <!-- PANTALLA: ADMINISTRACIÓN -->
+        <section id="screen-administracion" class="screen">
+            <div class="screen-header">
+                <div>
+                    <div class="screen-subtitle">Administración</div>
+                    <div class="screen-title">Gestión de personal</div>
+                </div>
+                <div class="breadcrumbs">
+                    <span>HUD</span> › <strong>ADMINISTRACIÓN</strong>
+                </div>
+            </div>
+
+            <div class="content-full">
+                <div class="grid-two">
+                    <div class="detail-card">
+                        <div class="detail-title">Trabajadores autorizados</div>
+                        <div class="detail-main muted">
+                            Lista completa del personal con acceso al sistema. Incluye ID, puesto y fecha de contratación.
+                        </div>
+                        <div class="list" id="lista-trabajadores"></div>
+                        <div style="margin-top:12px; display:flex; gap:8px;">
+                            <button class="btn btn-sm" onclick="contratarTrabajador()">
+                <span>+</span> Contratar
+              </button>
+                            <button class="btn btn-sm btn-danger" onclick="despedirTrabajador()">
+                <span>×</span> Despedir
+              </button>
+                        </div>
+                    </div>
+
+                    <div class="detail-card">
+                        <div class="detail-title">Detalle del trabajador</div>
+                        <div class="detail-main" id="trabajador-detalle-main">
+                            Seleccione un trabajador para ver su información completa y historial.
+                        </div>
+                        <div class="detail-grid" id="trabajador-detalle-grid"></div>
+                        <div style="margin-top:12px; display:flex; flex-direction:column; gap:6px;">
+                            <div class="pill-small">
+                                <span class="pill-small-dot-ok"></span>
+                                <span id="trabajador-detalle-estado">Estado: Activo</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-outline btn-nav btn-nav-left" onclick="goTo('screen-hud')">
+        <span class="btn-icon"></span>
+        Atrás
+      </button>
+        </section>
+    </div>
+
+    <script>
+        // --- NAVEGACIÓN BÁSICA ---
+        const historyStack = [];
+
+        function showScreen(id) {
+            document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+            document.getElementById(id).classList.add("active");
+        }
+
+        function goTo(id) {
+            const current = document.querySelector(".screen.active");
+            if (current && current.id !== id) {
+                historyStack.push(current.id);
+            }
+            showScreen(id);
+        }
+
+        // --- LOGIN / PIN ---
+        let scannedId = null;
+        let pin = "";
+
+        function simulateScan() {
+            scannedId = "BASE-123456";
+            document.getElementById("scan-card-id").textContent = "ID: " + scannedId;
+            document.getElementById("pin-label").textContent = "Tarjeta leída. Introduzca el código de 6 cifras.";
+        }
+
+        function updatePinDisplay() {
+            const dots = document.querySelectorAll("#pin-display .pin-dot");
+            dots.forEach((d, i) => {
+                d.classList.toggle("filled", i < pin.length);
+            });
+        }
+
+        function pressKey(digit) {
+            if (pin.length >= 6) return;
+            pin += digit;
+            updatePinDisplay();
+            document.getElementById("pin-label").textContent =
+                pin.length < 6 ? "Introduciendo código…" : "Pulse ENTRAR para continuar.";
+        }
+
+        function clearPin() {
+            pin = "";
+            updatePinDisplay();
+            document.getElementById("pin-label").textContent = "Código borrado. Introduzca de nuevo.";
+        }
+
+        function backspacePin() {
+            pin = pin.slice(0, -1);
+            updatePinDisplay();
+            document.getElementById("pin-label").textContent =
+                pin.length === 0 ? "Esperando código…" : "Introduciendo código…";
+        }
+
+        function validateLogin() {
+            if (!scannedId) {
+                alert("Simulación: primero escanea la tarjeta (botón 'Simular lectura').");
+                return;
+            }
+            if (pin.length !== 6) {
+                alert("El código debe tener 6 cifras.");
+                return;
+            }
+            document.getElementById("hud-user").textContent = "USUARIO: " + scannedId;
+            goTo("screen-hud");
+        }
+
+        // --- DATOS DE EJEMPLO (BOCETO) ---
+        const pedidosPorBase = {
+            "BASE 1": [{
+                id: "PED-B1-001",
+                categoria: "MED · Medicamentos",
+                recurso: "Adrenalina 1 mg/ml",
+                unidades: 12,
+                prioridad: "Alta",
+                estado: "Pendiente",
+            }, {
+                id: "PED-B1-002",
+                categoria: "MAT · Material fungible",
+                recurso: "Guantes nitrilo T-M",
+                unidades: 200,
+                prioridad: "Media",
+                estado: "Pendiente",
+            }, ],
+            "BASE 2": [{
+                id: "PED-B2-003",
+                categoria: "MED · Medicamentos",
+                recurso: "Salbutamol inhalador",
+                unidades: 8,
+                prioridad: "Alta",
+                estado: "Pendiente",
+            }, ],
+            "BASE 3": [{
+                id: "PED-B3-004",
+                categoria: "MAT · Inmovilización",
+                recurso: "Collarín cervical adulto",
+                unidades: 4,
+                prioridad: "Baja",
+                estado: "Pendiente",
+            }, ],
+        };
+
+        const stockCategorias = [{
+            codigo: "RES",
+            nombre: "Respiración",
+            subcategorias: [{
+                codigo: "RES-MAIN",
+                nombre: "Materiales de respiración",
+                items: [{
+                    nombre: "RES-001 Oxígeno bala B-10",
+                    codigo: "RES-001",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona A - Estantería RES",
+                    unidadesDetalle: [{
+                        codigo: "RES-001--0001",
+                        caducidad: "2027-08-21",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0002",
+                        caducidad: "2027-09-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0003",
+                        caducidad: "2027-07-30",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0004",
+                        caducidad: "2027-10-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0005",
+                        caducidad: "2027-06-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0006",
+                        caducidad: "2027-11-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0007",
+                        caducidad: "2027-08-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0008",
+                        caducidad: "2027-09-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0009",
+                        caducidad: "2027-07-14",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-001--0010",
+                        caducidad: "2027-10-22",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "RES-002 Oxígeno bala B-5",
+                    codigo: "RES-002",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona A - Estantería RES",
+                    unidadesDetalle: [{
+                        codigo: "RES-002--0001",
+                        caducidad: "2027-08-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0002",
+                        caducidad: "2027-09-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0003",
+                        caducidad: "2027-07-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0004",
+                        caducidad: "2027-10-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0005",
+                        caducidad: "2027-06-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0006",
+                        caducidad: "2027-11-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0007",
+                        caducidad: "2027-08-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0008",
+                        caducidad: "2027-09-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0009",
+                        caducidad: "2027-07-09",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-002--0010",
+                        caducidad: "2027-10-18",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "RES-003 Ambú adulto + mascarilla",
+                    codigo: "RES-003",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona A - Estantería RES",
+                    unidadesDetalle: [{
+                        codigo: "RES-003--0001",
+                        caducidad: "2029-03-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0002",
+                        caducidad: "2029-04-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0003",
+                        caducidad: "2029-02-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0004",
+                        caducidad: "2029-05-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0005",
+                        caducidad: "2029-01-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0006",
+                        caducidad: "2029-06-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0007",
+                        caducidad: "2029-03-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0008",
+                        caducidad: "2029-04-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0009",
+                        caducidad: "2029-02-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-003--0010",
+                        caducidad: "2029-05-22",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "RES-004 Ambú pediátrico + mascarilla",
+                    codigo: "RES-004",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona A - Estantería RES",
+                    unidadesDetalle: [{
+                        codigo: "RES-004--0001",
+                        caducidad: "2029-03-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0002",
+                        caducidad: "2029-04-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0003",
+                        caducidad: "2029-02-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0004",
+                        caducidad: "2029-05-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0005",
+                        caducidad: "2029-01-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0006",
+                        caducidad: "2029-06-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0007",
+                        caducidad: "2029-03-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0008",
+                        caducidad: "2029-04-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0009",
+                        caducidad: "2029-02-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-004--0010",
+                        caducidad: "2029-05-20",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "RES-005 Oxígeno caudalímetro",
+                    codigo: "RES-005",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona A - Estantería RES",
+                    unidadesDetalle: [{
+                        codigo: "RES-005--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-005--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "RES-006 Xurgagailua (aspirador)",
+                    codigo: "RES-006",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona A - Estantería RES",
+                    unidadesDetalle: [{
+                        codigo: "RES-006--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "RES-006--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "TRA",
+            nombre: "Traumatología",
+            subcategorias: [{
+                codigo: "TRA-MAIN",
+                nombre: "Materiales de traumatología",
+                items: [{
+                    nombre: "TRA-001 Parxe hemostatikoa",
+                    codigo: "TRA-001",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona B - Estantería TRA",
+                    unidadesDetalle: [{
+                        codigo: "TRA-001--0001",
+                        caducidad: "2027-08-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0002",
+                        caducidad: "2027-09-14",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0003",
+                        caducidad: "2027-07-29",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0004",
+                        caducidad: "2027-10-11",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0005",
+                        caducidad: "2027-06-17",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0006",
+                        caducidad: "2027-11-04",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0007",
+                        caducidad: "2027-08-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0008",
+                        caducidad: "2027-09-27",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0009",
+                        caducidad: "2027-07-13",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-001--0010",
+                        caducidad: "2027-10-21",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "TRA-002 Benda hemostatikoa",
+                    codigo: "TRA-002",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona B - Estantería TRA",
+                    unidadesDetalle: [{
+                        codigo: "TRA-002--0001",
+                        caducidad: "2027-08-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0002",
+                        caducidad: "2027-09-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0003",
+                        caducidad: "2027-07-27",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0004",
+                        caducidad: "2027-10-09",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0005",
+                        caducidad: "2027-06-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0006",
+                        caducidad: "2027-11-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0007",
+                        caducidad: "2027-07-31",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0008",
+                        caducidad: "2027-09-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0009",
+                        caducidad: "2027-07-11",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRA-002--0010",
+                        caducidad: "2027-10-19",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "INM",
+            nombre: "Inmovilización",
+            subcategorias: [{
+                codigo: "INM-MAIN",
+                nombre: "Materiales de inmovilización",
+                items: [{
+                    nombre: "INM-001 Collarín cervical (T, M, H)",
+                    codigo: "INM-001",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-001--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-001--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-002 Camilla cuchara (Koikara ohea)",
+                    codigo: "INM-002",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-002--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-002--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-003 Inmovilizador pélvico",
+                    codigo: "INM-003",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-003--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-003--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-004 Férulas de vacío",
+                    codigo: "INM-004",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-004--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-004--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-005 Férula de tracción pediátrica",
+                    codigo: "INM-005",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-005--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-005--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-006 Férula de tracción",
+                    codigo: "INM-006",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-006--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-006--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-007 Lona de traslado",
+                    codigo: "INM-007",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-007--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-007--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "INM-008 Tabla espinal",
+                    codigo: "INM-008",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona C - Estantería INM",
+                    unidadesDetalle: [{
+                        codigo: "INM-008--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "INM-008--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "DIA",
+            nombre: "Diagnóstico",
+            subcategorias: [{
+                codigo: "DIA-MAIN",
+                nombre: "Materiales de diagnóstico",
+                items: [{
+                    nombre: "DIA-001 Pulsioxímetro RAD-57",
+                    codigo: "DIA-001",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-001--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-001--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-002 Termómetro",
+                    codigo: "DIA-002",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-002--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-002--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-003 Glucómetro",
+                    codigo: "DIA-003",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-003--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-003--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-004 Tiras reactivas",
+                    codigo: "DIA-004",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-004--0001",
+                        caducidad: "2028-02-14",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0002",
+                        caducidad: "2028-03-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0003",
+                        caducidad: "2028-01-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0004",
+                        caducidad: "2028-04-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0005",
+                        caducidad: "2028-05-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0006",
+                        caducidad: "2028-06-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0007",
+                        caducidad: "2028-02-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0008",
+                        caducidad: "2028-03-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0009",
+                        caducidad: "2028-01-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-004--0010",
+                        caducidad: "2028-04-22",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-005 Lancetas",
+                    codigo: "DIA-005",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-005--0001",
+                        caducidad: "2028-03-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0002",
+                        caducidad: "2028-04-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0003",
+                        caducidad: "2028-02-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0004",
+                        caducidad: "2028-05-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0005",
+                        caducidad: "2028-06-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0006",
+                        caducidad: "2028-07-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0007",
+                        caducidad: "2028-03-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0008",
+                        caducidad: "2028-04-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0009",
+                        caducidad: "2028-02-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-005--0010",
+                        caducidad: "2028-05-18",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-006 Fonendoscopio",
+                    codigo: "DIA-006",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-006--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-006--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-007 Esfigmomanómetro adulto",
+                    codigo: "DIA-007",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-007--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-007--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-008 Esfigmomanómetro pediátrico",
+                    codigo: "DIA-008",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-008--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-008--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "DIA-009 Esfigmomanómetro obeso",
+                    codigo: "DIA-009",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona D - Estantería DIA",
+                    unidadesDetalle: [{
+                        codigo: "DIA-009--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "DIA-009--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "MED",
+            nombre: "Medicamentos",
+            subcategorias: [{
+                codigo: "MED-MAIN",
+                nombre: "Medicamentos",
+                items: [{
+                    nombre: "MED-001 Adrenalina",
+                    codigo: "MED-001",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona E - Estantería MED",
+                    unidadesDetalle: [{
+                        codigo: "MED-001--0001",
+                        caducidad: "2027-09-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0002",
+                        caducidad: "2027-10-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0003",
+                        caducidad: "2027-08-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0004",
+                        caducidad: "2027-11-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0005",
+                        caducidad: "2027-07-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0006",
+                        caducidad: "2027-12-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0007",
+                        caducidad: "2027-09-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0008",
+                        caducidad: "2027-10-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0009",
+                        caducidad: "2027-08-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-001--0010",
+                        caducidad: "2027-11-14",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "MED-002 Glucagón",
+                    codigo: "MED-002",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona E - Estantería MED",
+                    unidadesDetalle: [{
+                        codigo: "MED-002--0001",
+                        caducidad: "2027-09-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0002",
+                        caducidad: "2027-10-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0003",
+                        caducidad: "2027-08-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0004",
+                        caducidad: "2027-10-31",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0005",
+                        caducidad: "2027-07-13",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0006",
+                        caducidad: "2027-12-06",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0007",
+                        caducidad: "2027-09-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0008",
+                        caducidad: "2027-10-16",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0009",
+                        caducidad: "2027-08-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "MED-002--0010",
+                        caducidad: "2027-11-12",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "FUN",
+            nombre: "Fungible",
+            subcategorias: [{
+                codigo: "FUN-MAIN",
+                nombre: "Material fungible",
+                items: [{
+                    nombre: "FUN-001 Gasas",
+                    codigo: "FUN-001",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-001--0001",
+                        caducidad: "2028-06-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0002",
+                        caducidad: "2028-07-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0003",
+                        caducidad: "2028-05-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0004",
+                        caducidad: "2028-08-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0005",
+                        caducidad: "2028-04-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0006",
+                        caducidad: "2028-09-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0007",
+                        caducidad: "2028-06-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0008",
+                        caducidad: "2028-07-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0009",
+                        caducidad: "2028-05-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-001--0010",
+                        caducidad: "2028-08-18",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-002 Compresas",
+                    codigo: "FUN-002",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-002--0001",
+                        caducidad: "2028-06-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0002",
+                        caducidad: "2028-07-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0003",
+                        caducidad: "2028-05-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0004",
+                        caducidad: "2028-08-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0005",
+                        caducidad: "2028-04-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0006",
+                        caducidad: "2028-09-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0007",
+                        caducidad: "2028-06-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0008",
+                        caducidad: "2028-07-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0009",
+                        caducidad: "2028-05-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-002--0010",
+                        caducidad: "2028-08-15",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-003 Apósitos 8×8",
+                    codigo: "FUN-003",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-003--0001",
+                        caducidad: "2028-06-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0002",
+                        caducidad: "2028-07-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0003",
+                        caducidad: "2028-05-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0004",
+                        caducidad: "2028-08-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0005",
+                        caducidad: "2028-04-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0006",
+                        caducidad: "2028-08-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0007",
+                        caducidad: "2028-06-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0008",
+                        caducidad: "2028-07-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0009",
+                        caducidad: "2028-05-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-003--0010",
+                        caducidad: "2028-08-12",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-004 Apósitos 10×10",
+                    codigo: "FUN-004",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-004--0001",
+                        caducidad: "2028-06-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0002",
+                        caducidad: "2028-07-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0003",
+                        caducidad: "2028-05-13",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0004",
+                        caducidad: "2028-07-31",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0005",
+                        caducidad: "2028-04-06",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0006",
+                        caducidad: "2028-08-26",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0007",
+                        caducidad: "2028-06-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0008",
+                        caducidad: "2028-07-16",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0009",
+                        caducidad: "2028-05-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-004--0010",
+                        caducidad: "2028-08-10",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-005 Esparadrapo papel",
+                    codigo: "FUN-005",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-005--0001",
+                        caducidad: "2028-07-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0002",
+                        caducidad: "2028-07-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0003",
+                        caducidad: "2028-06-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0004",
+                        caducidad: "2028-08-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0005",
+                        caducidad: "2028-05-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0006",
+                        caducidad: "2028-09-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0007",
+                        caducidad: "2028-07-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0008",
+                        caducidad: "2028-08-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0009",
+                        caducidad: "2028-05-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-005--0010",
+                        caducidad: "2028-09-02",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-006 Esparadrapo tela",
+                    codigo: "FUN-006",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-006--0001",
+                        caducidad: "2028-06-30",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0002",
+                        caducidad: "2028-07-27",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0003",
+                        caducidad: "2028-06-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0004",
+                        caducidad: "2028-08-23",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0005",
+                        caducidad: "2028-05-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0006",
+                        caducidad: "2028-09-13",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0007",
+                        caducidad: "2028-07-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0008",
+                        caducidad: "2028-08-06",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0009",
+                        caducidad: "2028-05-23",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-006--0010",
+                        caducidad: "2028-08-31",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-007 Esparadrapo plástico",
+                    codigo: "FUN-007",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-007--0001",
+                        caducidad: "2028-06-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0002",
+                        caducidad: "2028-07-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0003",
+                        caducidad: "2028-06-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0004",
+                        caducidad: "2028-08-21",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0005",
+                        caducidad: "2028-05-06",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0006",
+                        caducidad: "2028-09-11",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0007",
+                        caducidad: "2028-07-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0008",
+                        caducidad: "2028-08-04",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0009",
+                        caducidad: "2028-05-21",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-007--0010",
+                        caducidad: "2028-08-29",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-008 Betadine",
+                    codigo: "FUN-008",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-008--0001",
+                        caducidad: "2028-06-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0002",
+                        caducidad: "2028-07-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0003",
+                        caducidad: "2028-05-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0004",
+                        caducidad: "2028-08-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0005",
+                        caducidad: "2028-05-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0006",
+                        caducidad: "2028-09-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0007",
+                        caducidad: "2028-07-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0008",
+                        caducidad: "2028-08-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0009",
+                        caducidad: "2028-05-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-008--0010",
+                        caducidad: "2028-08-26",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-009 Papel puntuak (hisopos)",
+                    codigo: "FUN-009",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-009--0001",
+                        caducidad: "2028-07-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0002",
+                        caducidad: "2028-08-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0003",
+                        caducidad: "2028-06-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0004",
+                        caducidad: "2028-09-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0005",
+                        caducidad: "2028-05-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0006",
+                        caducidad: "2028-10-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0007",
+                        caducidad: "2028-07-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0008",
+                        caducidad: "2028-08-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0009",
+                        caducidad: "2028-06-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-009--0010",
+                        caducidad: "2028-09-20",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-010 Krepe benda (vendaje elástico)",
+                    codigo: "FUN-010",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-010--0001",
+                        caducidad: "2028-07-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0002",
+                        caducidad: "2028-08-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0003",
+                        caducidad: "2028-06-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0004",
+                        caducidad: "2028-09-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0005",
+                        caducidad: "2028-05-23",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0006",
+                        caducidad: "2028-10-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0007",
+                        caducidad: "2028-07-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0008",
+                        caducidad: "2028-08-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0009",
+                        caducidad: "2028-06-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-010--0010",
+                        caducidad: "2028-09-18",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-011 Gasa benda (vendaje de gasa)",
+                    codigo: "FUN-011",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-011--0001",
+                        caducidad: "2028-07-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0002",
+                        caducidad: "2028-08-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0003",
+                        caducidad: "2028-06-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0004",
+                        caducidad: "2028-09-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0005",
+                        caducidad: "2028-05-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0006",
+                        caducidad: "2028-10-01",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0007",
+                        caducidad: "2028-07-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0008",
+                        caducidad: "2028-08-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0009",
+                        caducidad: "2028-06-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-011--0010",
+                        caducidad: "2028-09-15",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "FUN-012 Alcohol desinfectante",
+                    codigo: "FUN-012",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona F - Estantería FUN",
+                    unidadesDetalle: [{
+                        codigo: "FUN-012--0001",
+                        caducidad: "2028-07-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0002",
+                        caducidad: "2028-08-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0003",
+                        caducidad: "2028-06-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0004",
+                        caducidad: "2028-09-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0005",
+                        caducidad: "2028-05-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0006",
+                        caducidad: "2028-09-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0007",
+                        caducidad: "2028-07-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0008",
+                        caducidad: "2028-08-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0009",
+                        caducidad: "2028-06-03",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "FUN-012--0010",
+                        caducidad: "2028-09-12",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "PED",
+            nombre: "Pediátrico",
+            subcategorias: [{
+                codigo: "PED-MAIN",
+                nombre: "Materiales pediátricos",
+                items: [{
+                    nombre: "PED-001 Férula de tracción pediátrica",
+                    codigo: "PED-001",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona G - Estantería PED",
+                    unidadesDetalle: [{
+                        codigo: "PED-001--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-001--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "PED-002 Ambú pediátrico + mascarilla",
+                    codigo: "PED-002",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona G - Estantería PED",
+                    unidadesDetalle: [{
+                        codigo: "PED-002--0001",
+                        caducidad: "2029-04-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0002",
+                        caducidad: "2029-05-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0003",
+                        caducidad: "2029-03-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0004",
+                        caducidad: "2029-06-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0005",
+                        caducidad: "2029-02-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0006",
+                        caducidad: "2029-07-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0007",
+                        caducidad: "2029-04-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0008",
+                        caducidad: "2029-05-22",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0009",
+                        caducidad: "2029-03-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-002--0010",
+                        caducidad: "2029-06-25",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "PED-003 Esfigmomanómetro pediátrico",
+                    codigo: "PED-003",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona G - Estantería PED",
+                    unidadesDetalle: [{
+                        codigo: "PED-003--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-003--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "PED-004 Parches DESA pediátricos",
+                    codigo: "PED-004",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona G - Estantería PED",
+                    unidadesDetalle: [{
+                        codigo: "PED-004--0001",
+                        caducidad: "2028-08-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0002",
+                        caducidad: "2028-09-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0003",
+                        caducidad: "2028-07-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0004",
+                        caducidad: "2028-10-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0005",
+                        caducidad: "2028-06-18",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0006",
+                        caducidad: "2028-11-05",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0007",
+                        caducidad: "2028-08-02",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0008",
+                        caducidad: "2028-09-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0009",
+                        caducidad: "2028-07-14",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "PED-004--0010",
+                        caducidad: "2028-10-22",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "TRS",
+            nombre: "Traslado",
+            subcategorias: [{
+                codigo: "TRS-MAIN",
+                nombre: "Materiales de traslado",
+                items: [{
+                    nombre: "TRS-001 Camilla cuchara",
+                    codigo: "TRS-001",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona H - Estantería TRS",
+                    unidadesDetalle: [{
+                        codigo: "TRS-001--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-001--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "TRS-002 Tabla espinal",
+                    codigo: "TRS-002",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona H - Estantería TRS",
+                    unidadesDetalle: [{
+                        codigo: "TRS-002--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-002--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "TRS-003 Lona de traslado",
+                    codigo: "TRS-003",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona H - Estantería TRS",
+                    unidadesDetalle: [{
+                        codigo: "TRS-003--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "TRS-003--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }, {
+            codigo: "LOG",
+            nombre: "Logística",
+            subcategorias: [{
+                codigo: "LOG-MAIN",
+                nombre: "Materiales de logística",
+                items: [{
+                    nombre: "LOG-001 Bolsas de vómito",
+                    codigo: "LOG-001",
+                    caducidad: "Varias",
+                    unidades: 10,
+                    ubicacion: "Zona I - Estantería LOG",
+                    unidadesDetalle: [{
+                        codigo: "LOG-001--0001",
+                        caducidad: "2029-06-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0002",
+                        caducidad: "2029-07-12",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0003",
+                        caducidad: "2029-05-20",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0004",
+                        caducidad: "2029-08-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0005",
+                        caducidad: "2029-04-15",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0006",
+                        caducidad: "2029-09-08",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0007",
+                        caducidad: "2029-06-28",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0008",
+                        caducidad: "2029-07-25",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0009",
+                        caducidad: "2029-05-10",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-001--0010",
+                        caducidad: "2029-08-22",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "LOG-002 Bolsas de frío/calor",
+                    codigo: "LOG-002",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona I - Estantería LOG",
+                    unidadesDetalle: [{
+                        codigo: "LOG-002--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-002--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "LOG-003 Mantas térmicas",
+                    codigo: "LOG-003",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona I - Estantería LOG",
+                    unidadesDetalle: [{
+                        codigo: "LOG-003--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-003--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }, {
+                    nombre: "LOG-004 Linternas",
+                    codigo: "LOG-004",
+                    caducidad: "—",
+                    unidades: 10,
+                    ubicacion: "Zona I - Estantería LOG",
+                    unidadesDetalle: [{
+                        codigo: "LOG-004--0001",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0002",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0003",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0004",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0005",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0006",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0007",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0008",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0009",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }, {
+                        codigo: "LOG-004--0010",
+                        caducidad: "—",
+                        estado: "Disponible"
+                    }]
+                }]
+            }]
+        }];
+
+        const alertas = [{
+            id: "ALR-001",
+            tipo: "Stock bajo",
+            nivel: "Crítico",
+            descripcion: "Adrenalina 1 mg/10 ml jeringa precargada por debajo del stock mínimo.",
+            detalle: "Unidades actuales: 18 · Stock mínimo: 30 · Categoría: MED-ADRE",
+            accion: "Revisar pedidos pendientes y generar reposición desde proveedor.",
+            modulo: "Stock",
+        }, {
+            id: "ALR-002",
+            tipo: "Caducidad próxima",
+            nivel: "Aviso",
+            descripcion: "Paracetamol 1 g IV con caducidad inferior a 90 días.",
+            detalle: "Caducidad: 2025-09-30 · Unidades: 52 · Priorizar consumo.",
+            accion: "Reorganizar rotación de stock y avisar a bases.",
+            modulo: "Stock",
+        }, {
+            id: "ALR-003",
+            tipo: "Desajuste inventario",
+            nivel: "Crítico",
+            descripcion: "Diferencia entre conteo físico y sistema en guantes nitrilo T-M.",
+            detalle: "Sistema: 800 unidades · Conteo físico: 720 unidades.",
+            accion: "Realizar recuento completo y registrar ajuste.",
+            modulo: "Stock",
+        }, {
+            id: "ALR-004",
+            tipo: "Fallo de sincronización",
+            nivel: "Info",
+            descripcion: "Retraso en la sincronización con la base 3.",
+            detalle: "Última actualización hace 25 minutos.",
+            accion: "Verificar conexión de red y reintentar sincronización.",
+            modulo: "Sistema",
+        }, ];
+
+        const trabajadores = [{
+            id: "EMP-001",
+            nombre: "María García López",
+            puesto: "Jefa de Base",
+            fechaContratacion: "2020-03-15",
+            estado: "Activo",
+            base: "Base General",
+            ultimoAcceso: "2025-05-12 08:30"
+        }, {
+            id: "EMP-002",
+            nombre: "Carlos Rodríguez Martín",
+            puesto: "Técnico de Emergencias",
+            fechaContratacion: "2021-07-22",
+            estado: "Activo",
+            base: "Base 1",
+            ultimoAcceso: "2025-05-11 14:15"
+        }, {
+            id: "EMP-003",
+            nombre: "Ana Martínez Sánchez",
+            puesto: "Enfermera",
+            fechaContratacion: "2019-11-08",
+            estado: "Activo",
+            base: "Base 2",
+            ultimoAcceso: "2025-05-12 06:45"
+        }, {
+            id: "EMP-004",
+            nombre: "David López Fernández",
+            puesto: "Conductor de Ambulancia",
+            fechaContratacion: "2022-01-10",
+            estado: "Activo",
+            base: "Base 3",
+            ultimoAcceso: "2025-05-10 22:20"
+        }, {
+            id: "EMP-005",
+            nombre: "Laura Sánchez Gómez",
+            puesto: "Auxiliar Administrativo",
+            fechaContratacion: "2023-05-03",
+            estado: "Activo",
+            base: "Base General",
+            ultimoAcceso: "2025-05-12 09:00"
+        }, {
+            id: "EMP-006",
+            nombre: "Miguel González Ruiz",
+            puesto: "Médico de Urgencias",
+            fechaContratacion: "2018-09-14",
+            estado: "Activo",
+            base: "Base 1",
+            ultimoAcceso: "2025-05-12 07:30"
+        }, {
+            id: "EMP-007",
+            nombre: "Isabel Fernández Díaz",
+            puesto: "Técnico de Mantenimiento",
+            fechaContratacion: "2021-12-01",
+            estado: "Activo",
+            base: "Base General",
+            ultimoAcceso: "2025-05-11 16:45"
+        }, {
+            id: "EMP-008",
+            nombre: "José Martín Torres",
+            puesto: "Supervisor de Turno",
+            fechaContratacion: "2020-06-20",
+            estado: "Activo",
+            base: "Base 2",
+            ultimoAcceso: "2025-05-12 08:00"
+        }, {
+            id: "EMP-009",
+            nombre: "Carmen Ruiz Hernández",
+            puesto: "Enfermera Jefe",
+            fechaContratacion: "2017-04-25",
+            estado: "Activo",
+            base: "Base 3",
+            ultimoAcceso: "2025-05-11 20:15"
+        }, {
+            id: "EMP-010",
+            nombre: "Antonio Jiménez Morales",
+            puesto: "Conductor de Ambulancia",
+            fechaContratacion: "2022-08-12",
+            estado: "Activo",
+            base: "Base 1",
+            ultimoAcceso: "2025-05-10 18:30"
+        }, {
+            id: "EMP-011",
+            nombre: "Pilar Díaz Navarro",
+            puesto: "Auxiliar de Enfermería",
+            fechaContratacion: "2023-02-18",
+            estado: "Activo",
+            base: "Base 2",
+            ultimoAcceso: "2025-05-12 05:45"
+        }, {
+            id: "EMP-012",
+            nombre: "Francisco Moreno Castro",
+            puesto: "Técnico de Logística",
+            fechaContratacion: "2021-10-05",
+            estado: "Activo",
+            base: "Base General",
+            ultimoAcceso: "2025-05-11 12:20"
+        }];
+
+        // --- INICIALIZACIÓN HUD ---
+        function initHud() {
+            const totalPedidos = Object.values(pedidosPorBase).reduce(
+                (acc, arr) => acc + arr.length,
+                0
+            );
+            document.getElementById("hud-pedidos-count").textContent =
+                totalPedidos + " pedidos activos";
+
+            const totalStock = stockCategorias.reduce(
+                (acc, cat) =>
+                acc +
+                cat.subcategorias.reduce(
+                    (a2, sub) =>
+                    a2 +
+                    sub.items.reduce(
+                        (a3, item) => a3 + (item.unidades || 0),
+                        0
+                    ),
+                    0
+                ),
+                0
+            );
+            document.getElementById("hud-stock-count").textContent =
+                totalStock + " existencias";
+
+            const criticas = alertas.filter((a) => a.nivel === "Crítico").length;
+            const avisos = alertas.filter((a) => a.nivel === "Aviso").length;
+            document.getElementById("hud-alertas-count").textContent =
+                criticas + " críticas · " + avisos + " avisos";
+
+            const totalTrabajadores = trabajadores.length;
+            document.getElementById("hud-admin-count").textContent =
+                totalTrabajadores + " trabajadores";
+        }
+
+        // --- ORDEN DE PEDIDOS ---
+        function openPedidos() {
+            renderBases();
+            goTo("screen-pedidos-bases");
+        }
+
+        function renderBases() {
+            const cont = document.getElementById("lista-bases");
+            cont.innerHTML = "";
+            Object.keys(pedidosPorBase).forEach((base) => {
+                const pedidos = pedidosPorBase[base];
+                const criticos = pedidos.filter((p) => p.prioridad === "Alta").length;
+                const div = document.createElement("div");
+                div.className = "list-item";
+                div.onclick = () => openPedidosBase(base);
+                div.innerHTML = `
+          <div class="list-item-main">
+            <div class="list-item-title">${base}</div>
+            <div class="list-item-sub">
+              ${pedidos.length} recursos solicitados · ${criticos} prioridad alta
+            </div>
+          </div>
+          <div class="tag ${criticos ? "tag-warning" : "tag-ok"}">
+            ${criticos ? "Revisar" : "Normal"}
+          </div>
+        `;
+                cont.appendChild(div);
+            });
+        }
+
+        function openPedidosBase(base) {
+            document.getElementById("pedidos-detalle-title").textContent = base;
+            document.getElementById("pedidos-detalle-breadcrumbs").innerHTML =
+                `<span>HUD</span> › <span>ORDEN DE PEDIDOS</span> › <strong>${base}</strong>`;
+            renderPedidosBase(base);
+            goTo("screen-pedidos-detalle");
+        }
+
+        function renderPedidosBase(base) {
+            const cont = document.getElementById("lista-pedidos-base");
+            cont.innerHTML = "";
+            const pedidos = pedidosPorBase[base] || [];
+            pedidos.forEach((p) => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+                div.onclick = () => selectPedido(base, p);
+                div.innerHTML = `
+          <div class="list-item-main">
+            <div class="list-item-title">${p.recurso}</div>
+            <div class="list-item-sub">
+              ${p.categoria} · ${p.unidades} unidades
+            </div>
+          </div>
+          <div class="tag ${p.prioridad === "Alta" ? "tag-danger" : "tag-warning"}">
+            ${p.prioridad}
+          </div>
+        `;
+                cont.appendChild(div);
+            });
+
+            document.getElementById("resumen-pedido-base").textContent =
+                "Seleccione un recurso para ver el detalle.";
+            document.getElementById("resumen-pedido-grid").innerHTML = "";
+            document.getElementById("resumen-pedido-estado").textContent =
+                "Estado: Pendiente de revisión";
+        }
+
+        function selectPedido(base, p) {
+            document.getElementById("resumen-pedido-base").innerHTML = `
+        <strong>${p.recurso}</strong><br>
+        ${p.categoria} · Pedido ${p.id} · ${base}
+      `;
+            document.getElementById("resumen-pedido-grid").innerHTML = `
+        <div class="detail-chip">
+          <span>Unidades</span>
+          <strong>${p.unidades}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Prioridad</span>
+          <strong>${p.prioridad}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Estado</span>
+          <strong>${p.estado}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Código pedido</span>
+          <strong>${p.id}</strong>
+        </div>
+      `;
+            document.getElementById("resumen-pedido-estado").textContent =
+                "Estado: " + p.estado + " · Listo para validar";
+        }
+
+        // --- STOCK ---
+        function openStock() {
+            renderStockCategorias();
+            document.getElementById("stock-breadcrumbs").innerHTML =
+                `<span>HUD</span> › <strong>STOCK</strong>`;
+            goTo("screen-stock");
+        }
+
+        function renderStockCategorias() {
+            const cont = document.getElementById("lista-stock-categorias");
+            cont.innerHTML = "";
+            stockCategorias.forEach((cat) => {
+                const catDiv = document.createElement("div");
+                catDiv.className = "list-item";
+                catDiv.innerHTML = `
+          <div class="list-item-main">
+            <div class="list-item-title">${cat.codigo} · ${cat.nombre}</div>
+            <div class="list-item-sub">${cat.subcategorias.length} subcategorías</div>
+          </div>
+          <div class="tag">Categoría</div>
+        `;
+                cont.appendChild(catDiv);
+
+                cat.subcategorias.forEach((sub) => {
+                    const subDiv = document.createElement("div");
+                    subDiv.className = "list-item";
+                    subDiv.style.marginLeft = "10px";
+                    subDiv.onclick = () => renderStockItems(cat, sub);
+                    subDiv.innerHTML = `
+            <div class="list-item-main">
+              <div class="list-item-title">${sub.nombre}</div>
+              <div class="list-item-sub">
+                ${sub.codigo} · ${sub.items.length} artículos
+              </div>
+            </div>
+            <div class="tag tag-ok">Subcategoría</div>
+          `;
+                    cont.appendChild(subDiv);
+                });
+            });
+        }
+
+        function renderStockItems(cat, sub) {
+            document.getElementById("stock-breadcrumbs").innerHTML =
+                `<span>HUD</span> › <span>STOCK</span> › <span>${cat.codigo}</span> › <strong>${sub.nombre}</strong>`;
+
+            const cont = document.getElementById("lista-stock-categorias");
+            cont.innerHTML = "";
+
+            const backDiv = document.createElement("div");
+            backDiv.className = "list-item";
+            backDiv.onclick = renderStockCategorias;
+            backDiv.innerHTML = `
+        <div class="list-item-main">
+          <div class="list-item-title">← Volver a categorías</div>
+          <div class="list-item-sub">MED, MAT, etc.</div>
+        </div>
+      `;
+            cont.appendChild(backDiv);
+
+            sub.items.forEach((item) => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+                div.onclick = () => selectStockItem(cat, sub, item);
+                const hasUnitsDetalle = Array.isArray(item.unidadesDetalle) && item.unidadesDetalle.length > 0;
+                const statusTag = hasUnitsDetalle ? "Unidades" : item.caducidad !== "—" ? "Caducidad" : "Sin caducidad";
+                const statusClass = hasUnitsDetalle ? "tag-ok" : item.caducidad !== "—" ? "tag-warning" : "tag-ok";
+                div.innerHTML = `
+          <div class="list-item-main">
+            <div class="list-item-title">${item.nombre}</div>
+            <div class="list-item-sub">
+              Código: ${item.codigo} · Unidades: ${item.unidades}
+            </div>
+          </div>
+          <div class="tag ${statusClass}">
+            ${statusTag}
+          </div>
+        `;
+                cont.appendChild(div);
+            });
+        }
+
+        function selectStockItem(cat, sub, item) {
+            document.getElementById("stock-detalle-main").innerHTML = `
+        <strong>${item.nombre}</strong><br>
+        Categoría: ${cat.codigo} · ${cat.nombre}<br>
+        Subcategoría: ${sub.codigo} · ${sub.nombre}
+      `;
+            const unidadesDetalle = Array.isArray(item.unidadesDetalle) ? item.unidadesDetalle : [];
+            const unitsHtml = unidadesDetalle
+                .map(
+                    (unit) => `
+          <div class="list-item" style="margin-bottom:6px; padding:10px 12px;">
+            <div class="list-item-main">
+              <div class="list-item-title">${unit.codigo}</div>
+              <div class="list-item-sub">Caducidad: ${unit.caducidad} · ${unit.estado}</div>
+            </div>
+            <div class="tag ${unit.caducidad !== "—" ? "tag-warning" : "tag-ok"}">${unit.caducidad}</div>
+          </div>
+        `
+                )
+                .join("");
+            document.getElementById("stock-detalle-grid").innerHTML = `
+        <div class="detail-chip">
+          <span>Código</span>
+          <strong>${item.codigo}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Unidades</span>
+          <strong>${item.unidades}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Caducidad</span>
+          <strong>${item.caducidad}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Ubicación</span>
+          <strong>${item.ubicacion}</strong>
+        </div>
+        <div style="grid-column: 1 / -1; margin-top: 14px;">
+          <div class="detail-title" style="margin-bottom:8px;">Unidades individuales</div>
+          <div class="list" style="padding-right:0; max-height:220px; overflow:auto;">
+            ${unitsHtml}
+          </div>
+        </div>
+      `;
+        }
+
+        // --- ALERTAS ---
+        function openAlertas() {
+            renderAlertas();
+            goTo("screen-alertas");
+        }
+
+        function renderAlertas() {
+            const cont = document.getElementById("lista-alertas");
+            cont.innerHTML = "";
+            alertas.forEach((a) => {
+                const div = document.createElement("div");
+                div.className = "alert-list-item";
+                const nivelClass =
+                    a.nivel === "Crítico" ?
+                    "alert-level-critical" :
+                    a.nivel === "Aviso" ?
+                    "alert-level-warning" :
+                    "alert-level-info";
+                const dotClass =
+                    a.nivel === "Crítico" ?
+                    "chip-inline-dot-critical" :
+                    a.nivel === "Aviso" ?
+                    "" :
+                    "chip-inline-dot-ok";
+                div.onclick = () => selectAlerta(a);
+                div.innerHTML = `
+          <div>
+            <div class="alert-title">${a.tipo}</div>
+            <div class="alert-meta">${a.descripcion}</div>
+          </div>
+          <div>
+            <div class="chip-inline">
+              <span class="chip-inline-dot ${dotClass}"></span>
+              <span>${a.modulo}</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="alert-level ${nivelClass}">${a.nivel}</div>
+            <div class="text-small muted">${a.id}</div>
+          </div>
+        `;
+                cont.appendChild(div);
+            });
+
+            document.getElementById("alerta-detalle-main").textContent =
+                "Seleccione una alerta para ver la descripción y las acciones recomendadas.";
+            document.getElementById("alerta-detalle-grid").innerHTML = "";
+            document.getElementById("alerta-detalle-estado").textContent =
+                "Estado: Pendiente de revisión";
+        }
+
+        function selectAlerta(a) {
+            document.getElementById("alerta-detalle-main").innerHTML = `
+        <strong>${a.tipo}</strong> (${a.id})<br>
+        ${a.descripcion}
+      `;
+            document.getElementById("alerta-detalle-grid").innerHTML = `
+        <div class="detail-chip">
+          <span>Módulo</span>
+          <strong>${a.modulo}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Nivel</span>
+          <strong>${a.nivel}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Detalle</span>
+          <strong>${a.detalle}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Acción</span>
+          <strong>${a.accion}</strong>
+        </div>
+      `;
+            document.getElementById("alerta-detalle-estado").textContent =
+                "Estado: Pendiente de revisión · " + a.nivel;
+        }
+
+        // --- ADMINISTRACIÓN ---
+        function openAdministracion() {
+            renderTrabajadores();
+            goTo("screen-administracion");
+        }
+
+        function renderTrabajadores() {
+            const cont = document.getElementById("lista-trabajadores");
+            cont.innerHTML = "";
+            trabajadores.forEach((t) => {
+                const div = document.createElement("div");
+                div.className = "list-item";
+                div.onclick = () => selectTrabajador(t);
+                div.innerHTML = `
+          <div class="list-item-main">
+            <div class="list-item-title">${t.nombre}</div>
+            <div class="list-item-sub">
+              ${t.puesto} · ${t.base} · Contratado: ${t.fechaContratacion}
+            </div>
+          </div>
+          <div class="tag ${t.estado === "Activo" ? "tag-ok" : "tag-warning"}">
+            ${t.estado}
+          </div>
+        `;
+                cont.appendChild(div);
+            });
+
+            document.getElementById("trabajador-detalle-main").textContent =
+                "Seleccione un trabajador para ver su información completa y historial.";
+            document.getElementById("trabajador-detalle-grid").innerHTML = "";
+            document.getElementById("trabajador-detalle-estado").textContent =
+                "Estado: Seleccionar trabajador";
+        }
+
+        function selectTrabajador(t) {
+            document.getElementById("trabajador-detalle-main").innerHTML = `
+        <strong>${t.nombre}</strong><br>
+        ID: ${t.id} · ${t.puesto}
+      `;
+            document.getElementById("trabajador-detalle-grid").innerHTML = `
+        <div class="detail-chip">
+          <span>Base asignada</span>
+          <strong>${t.base}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Fecha contratación</span>
+          <strong>${t.fechaContratacion}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Último acceso</span>
+          <strong>${t.ultimoAcceso}</strong>
+        </div>
+        <div class="detail-chip">
+          <span>Estado</span>
+          <strong>${t.estado}</strong>
+        </div>
+      `;
+            document.getElementById("trabajador-detalle-estado").textContent =
+                "Estado: " + t.estado;
+        }
+
+        function contratarTrabajador() {
+            const nombre = prompt("Nombre del nuevo trabajador:");
+            if (!nombre) return;
+            const puesto = prompt("Puesto:");
+            if (!puesto) return;
+            const base = prompt("Base asignada:");
+            if (!base) return;
+            const fecha = new Date().toISOString().split('T')[0];
+            const id = "EMP-" + String(trabajadores.length + 1).padStart(3, '0');
+            trabajadores.push({
+                id: id,
+                nombre: nombre,
+                puesto: puesto,
+                fechaContratacion: fecha,
+                estado: "Activo",
+                base: base,
+                ultimoAcceso: "Nunca"
+            });
+            renderTrabajadores();
+            initHud(); // Actualizar contador
+        }
+
+        function despedirTrabajador() {
+            const id = prompt("ID del trabajador a despedir:");
+            if (!id) return;
+            const index = trabajadores.findIndex(t => t.id === id);
+            if (index === -1) {
+                alert("Trabajador no encontrado.");
+                return;
+            }
+            if (!confirm(`¿Confirmar despido de ${trabajadores[index].nombre}?`)) return;
+            trabajadores.splice(index, 1);
+            renderTrabajadores();
+            initHud(); // Actualizar contador
+        }
+
+        // --- INICIO ---
+        initHud();
+    </script>
+</body>
+
+</html>
